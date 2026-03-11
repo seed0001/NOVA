@@ -1,0 +1,9 @@
+{
+  "reason": "scheduled",
+  "at": "",
+  "suggestions": [
+    "Build a small website or page based on Travis's likes (use memory/facts and USER-PROFILE)",
+    "Pull news and write a short summary for when Travis returns (save to autonomous/result.txt or a dedicated file)",
+    "Leave a short proactive voice message for Travis in voice-reply.txt and run speak_reply.py so he hears it when he's back"
+  ]
+}

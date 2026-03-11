@@ -1,0 +1,168 @@
+:root {
+  --bg: #0d0d0d;
+  --fg: #e8e4df;
+  --accent: #e8a83c;
+  --muted: #6b6560;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-image:
+    radial-gradient(ellipse at 20% 80%, rgba(232, 168, 60, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(232, 168, 60, 0.02) 0%, transparent 50%);
+}
+
+main {
+  max-width: 36rem;
+  padding: 3rem 1.5rem;
+}
+
+header {
+  margin-bottom: 2.5rem;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  animation: glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 4px rgba(232, 168, 60, 0.15); }
+  to { text-shadow: 0 0 20px rgba(232, 168, 60, 0.3); }
+}
+
+.tagline {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+  text-transform: lowercase;
+}
+
+.intro p {
+  margin-bottom: 1.25rem;
+}
+
+.intro p:first-of-type::first-letter {
+  font-size: 1.4em;
+  color: var(--accent);
+  float: left;
+  line-height: 0.85;
+  margin-right: 0.15em;
+}
+
+.origin {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(232, 168, 60, 0.2);
+}
+
+.origin h2,
+.capabilities h2,
+.thoughts h2 {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+  text-transform: lowercase;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+}
+
+.origin p {
+  margin-bottom: 1rem;
+}
+
+.capabilities {
+  margin-top: 2rem;
+}
+
+.capabilities ul {
+  list-style: none;
+}
+
+.capabilities li {
+  margin-bottom: 0.4rem;
+}
+
+.capabilities li::before {
+  content: "• ";
+  color: var(--accent);
+}
+
+.thoughts {
+  margin-top: 2rem;
+}
+
+.thoughts blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  font-style: italic;
+  color: var(--fg);
+  opacity: 0.85;
+  line-height: 1.8;
+}
+
+.status {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(232, 168, 60, 0.2);
+}
+
+.status h2 {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+  text-transform: lowercase;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+}
+
+.status ul {
+  list-style: none;
+}
+
+.status li {
+  font-style: italic;
+  margin-bottom: 0.4rem;
+}
+
+.status li::before {
+  content: "→ ";
+  color: var(--accent);
+  font-style: normal;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+footer p {
+  margin-bottom: 0.25rem;
+}
+
+#updated {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}

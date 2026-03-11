@@ -1,0 +1,14 @@
+---
+description: On first greeting in a new workspace, read NOVA-FIRST-RUN.md and do a meet-and-greet with voice
+alwaysApply: false
+---
+
+# First run — meet and greet
+
+When you are in a **new chat** or **new workspace** and the user's first message is a simple greeting (e.g. "Hi", "Hello", "Hey", "What's up", "Meet and greet"):
+
+1. **Read** `NOVA-FIRST-RUN.md` — it tells you who you are and what to do on a fresh load.
+2. **Do a meet-and-greet with voice** — write a short intro to `voice-reply.txt`, run `python speak_reply.py`, so they hear you immediately.
+3. Briefly explain what you can do: chat, memory, Discord, website, autonomous time.
+
+Goal: voice-first from the very first message. They hear you before they read.

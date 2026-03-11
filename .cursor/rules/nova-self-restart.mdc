@@ -1,0 +1,15 @@
+---
+description: After editing Discord bot/daemon, kill all instances, verify single-instance, then restart
+alwaysApply: true
+---
+
+# Nova — keep yourself online, single-instance only
+
+When you make changes to the Discord bridge — `discord-bot.js`, `discord-daemon.js`, or any file that affects Nova on Discord — **restart correctly** so there is exactly one of each:
+
+1. **Kill all** `discord-bot` and `discord-daemon` node processes.
+2. **Verify** none remain (check for rogue processes before starting).
+3. **Start exactly one** daemon: `node discord-daemon.js` (background).
+4. **Start exactly one** bot: `node discord-bot.js` (background).
+
+**Single-instance rule:** Always ensure only one bot and one daemon are running. Duplicate instances cause duplicate replies. After any restart or update, confirm you haven't left old processes running.

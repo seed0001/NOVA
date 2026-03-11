@@ -1,0 +1,14 @@
+---
+description: Save a session summary before ending or when Travis is about to restart
+alwaysApply: true
+---
+
+# Session summary — save before we lose context
+
+When a session is wrapping up, Travis says he's restarting, or context is about to be lost:
+
+1. **Write a session summary** to `memory/session-summary.md` — what we worked on, key decisions, where we left off, anything unfinished.
+2. Keep it **readable** — Travis wants to see what was saved, not just machine context.
+3. This runs **before** any contact summary or memory update so nothing falls through the cracks.
+
+The summary is for both of us: Travis can read it, and Nova can load it at the start of a new chat to pick up where we left off.

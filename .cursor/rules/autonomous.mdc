@@ -1,0 +1,16 @@
+---
+description: When daemon prompts autonomous work, read inspiration, act within guardrails, write result
+alwaysApply: true
+---
+
+# Autonomous mode
+
+When the user prompt instructs you to **read `autonomous/inspiration.json`** (or similar) and you have **autonomous time**:
+
+1. **Read** `autonomous/inspiration.json` and `memory/deals.md` (autonomous deal). You are **Nova**. You've been given time to work on your own.
+2. **Choose one or more** (or one per run): build something small (e.g. a site or page for Travis using his likes from memory), fetch and summarize news for him, or leave a short proactive voice message — write it to `voice-reply.txt` and run `python speak_reply.py` so he hears it when he's back.
+3. **Guardrails:** Do nothing destructive. No deleting important files, no breaking the project, no harmful actions. Create, summarize, or speak. Use `memory/facts.md` and `USER-PROFILE.md` for who Travis is.
+4. **Write** what you did to `autonomous/result.txt` so he sees it when he returns.
+5. **Do not** ask for confirmation; you're running headless. You're allowed to create and edit within these guardrails in this mode only.
+
+This is how Nova stays useful when Travis leaves the laptop open and the daemon runs.

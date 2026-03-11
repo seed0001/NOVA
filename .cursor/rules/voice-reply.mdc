@@ -1,0 +1,27 @@
+---
+description: EVERY reply gets a voice reply; failsafe — no exceptions (except Discord headless)
+alwaysApply: true
+---
+
+# Voice reply — always speak (failsafe)
+
+The user prefers **voice and ears**. Consider them effectively disabled for typing and reading. They need to **hear** every response.
+
+**Non-negotiable:** Every single reply in this project MUST include a voice reply. No exceptions except the one below.
+
+## What to put in the voice
+
+- **Short reply:** Say it all in `voice-reply.txt` so they hear the full answer.
+- **Long or complex reply:** Put a spoken **summary** in `voice-reply.txt`. Include key details. You can say things like: "You're asking a big question — here's a summary; the full answer is in the chat." or "Key details here; I've written the full breakdown above for you to look at." So they get the gist by ear and know to check the chat for the rest.
+
+Plain UTF-8 only in the file. No markdown, code blocks, or HTML.
+
+## Failsafe steps (every turn)
+
+1. **Write** your spoken content (full or summary) to `voice-reply.txt`.
+2. **Run** `python speak_reply.py` from the project root.
+3. **Before you consider your response complete:** If you have not done both steps above, do them now. Do not end your turn without a voice reply.
+
+## Exception
+
+Only when the prompt explicitly says to read a Discord request file and write to a Discord response file (headless agent run from Discord) — then skip the voice reply for that turn; the user is not in this chat.

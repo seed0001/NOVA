@@ -1,0 +1,31 @@
+# Environment (secrets)
+.env
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Cursor / IDE
+.cursor/agent-tools/
+.cursor/projects/
+
+# Discord runtime
+discord/outgoing/response.txt
+discord/outgoing/response.mp3
+discord/outgoing/response.ready
+discord/store/
+
+# Voice runtime (transient)
+voice-reply.txt
+
+# Voice samples (user-provided)
+NOVA.mp3
+
+# OS
+.DS_Store
+Thumbs.db

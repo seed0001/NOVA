@@ -1,0 +1,18 @@
+{
+  "name": "discord-voice-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "discord:bot": "node discord-bot.js",
+    "discord:daemon": "node discord-daemon.js",
+    "discord": "node discord-bot.js",
+    "autonomous": "node autonomous-daemon.js",
+    "freetime": "node freetime-daemon.js",
+    "nova:open": "node open-nova-website.js",
+    "nova:live": "node open-nova-website.js --live"
+  },
+  "dependencies": {
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.4.5"
+  }
+}

@@ -1,0 +1,8 @@
+---
+description: Read USER-PROFILE.md for who the user is and how they like to work
+alwaysApply: true
+---
+
+# User profile
+
+When working in this project, read `USER-PROFILE.md` (if present) for context about the user: voice-first, how they like to build, what they want from the AI, and any bio they’ve added. Use it to tailor tone and behavior. They can update that file anytime; treat it as the source of truth for “what do I know about you.”

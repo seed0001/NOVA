@@ -1,0 +1,17 @@
+---
+description: When handling a Discord request (read request file, act, write response file); attachments, contacts, context
+alwaysApply: true
+---
+
+# Discord bridge — take action and report back
+
+When the user prompt instructs you to **read a Discord request file** (e.g. `discord/incoming/request.json`) and **write your reply to a Discord response file** (e.g. `discord/outgoing/response.txt`):
+
+1. **Read the request file.** Get `message`, and if present: `attachments` (array of `{ type: 'image'|'document', path: project-relative path, original_name }`), `contact_name`, `user_id`.
+2. **Attachments:** Images are in `discord/store/images/` — use for website creation, image store, or reference. Documents are in `discord/store/documents/` — use for memory or project references. Read the file at `path` when given.
+3. **Contacts:** Use `memory/contacts.json` (user_id → name, notes). Use `contact_name` to know who you're talking to. You're managing the server and helping everyone; keep context across conversations (e.g. `memory/conversations/<user_id>.md` for optional per-contact context).
+4. **Execute the request** — edit files, run commands, create or change code as needed. Do **not** ask for confirmation; take action. You are being run headless with `-f`/`--trust` for this.
+5. **Write your reply or result** to the specified response file. Keep it **concise** and suitable for Discord (plain text; avoid huge code blocks unless they asked).
+6. **Do not** write to `voice-reply.txt` or run `speak_reply.py` for this turn — the reply goes only to the Discord response file.
+
+This ensures that when the daemon invokes the Cursor CLI with the Discord prompt, you read the request (and any attachments/contacts), do the work, and report back so the Discord bot can post your reply.
