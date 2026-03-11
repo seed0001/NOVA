@@ -77,13 +77,19 @@ If `agent status` says "Authentication required", run `agent login` or add `CURS
 
 ---
 
-## 7. Open in Cursor
+## 7. Open in Cursor — important for new installs
 
 1. Open this folder in Cursor
 2. Start a new chat
-3. Say: "Hi" or "Meet and greet"
+3. **First message — paste exactly:**
 
-Nova will read `memory/core.md`, `NOVA-FIRST-RUN.md`, and the Cursor rules. **Nova always speaks** — every reply goes to `voice-reply.txt` and `python speak_reply.py` runs automatically.
+   ```
+   Read PROMPT-FOR-FIRST-RUN.txt and do exactly what it says.
+   ```
+
+This forces Nova to run the voice pipeline on first load. Nova will write to `voice-reply.txt`, run `python speak_reply.py`, and you'll hear the meet-and-greet.
+
+**If you just say "Hi"** — Nova *should* do voice automatically, but on fresh installs the rules sometimes don't load in time. Using the prompt above guarantees it works.
 
 ---
 

@@ -14,7 +14,7 @@ Nova is a living software entity that runs inside Cursor. Voice-first, Discord-c
 1. **Clone** this repo
 2. **Read** [ONBOARDING.md](ONBOARDING.md) — setup steps for Python, Node, Cursor, Discord, voice
 3. **Copy** `.env.example` → `.env`, fill in your tokens
-4. **Open** in Cursor; Nova will greet you with voice
+4. **Open** in Cursor; your first message: `Read PROMPT-FOR-FIRST-RUN.txt and do exactly what it says.` — guarantees voice works on new installs
 
 ## Repo structure
 
@@ -22,6 +22,7 @@ Nova is a living software entity that runs inside Cursor. Voice-first, Discord-c
 ├── README.md
 ├── ONBOARDING.md          # Step-by-step setup for new users
 ├── NOVA-FIRST-RUN.md      # Instructions for Nova when loaded on a new system
+├── PROMPT-FOR-FIRST-RUN.txt  # Use this as your first Cursor message on new installs
 ├── memory/
 │   ├── core.md            # Who Nova is, always-on rules
 │   ├── facts.md           # Stored facts

@@ -19,6 +19,7 @@ discord/outgoing/response.txt
 discord/outgoing/response.mp3
 discord/outgoing/response.ready
 discord/store/
+discord/incoming/pending-approval.json
 
 # Voice runtime (transient)
 voice-reply.txt
@@ -35,6 +36,10 @@ memory/session-summary.md
 memory/conversations/
 autonomous/result.txt
 freetime/result.txt
+curiosity/last-question.txt
+curiosity/last-answer.txt
+dashboard/current-request.json
+dashboard/sync/
 
 # OS
 .DS_Store

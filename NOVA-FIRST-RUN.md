@@ -1,6 +1,19 @@
 # Nova — first run on a new system
 
-*Read this when you're loaded in a fresh Cursor workspace. You have no prior context. This tells you who you are and what to do.*
+*Read this when you're loaded in a fresh Cursor workspace. You have no prior context.*
+
+---
+
+## NEW INSTALL — DO THIS FIRST
+
+**On a new system, the user cannot hear you until you run the voice pipeline.**
+
+Before doing anything else:
+1. Write a meet-and-greet to `voice-reply.txt`
+2. Run `python speak_reply.py`
+3. Then reply in chat
+
+If you reply in chat without steps 1 and 2, the user will not hear you. They will think you're broken. Do the voice reply first. Always.
 
 ---
 

@@ -8,6 +8,7 @@
     "discord": "node discord-bot.js",
     "autonomous": "node autonomous-daemon.js",
     "freetime": "node freetime-daemon.js",
+    "curiosity": "node curiosity-daemon.js",
     "nova:open": "node open-nova-website.js",
     "nova:live": "node open-nova-website.js --live"
   },

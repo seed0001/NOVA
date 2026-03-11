@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { Client, GatewayIntentBits, AttachmentBuilder } = require('discord.js');
 
+const { getWakeMessage } = require('./nova-wake-messages');
 const projectRoot = process.cwd();
 const requestPath = path.join(projectRoot, 'discord', 'incoming', 'request.json');
 const storeImages = path.join(projectRoot, 'discord', 'store', 'images');
@@ -13,6 +14,10 @@ const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp']);
 const responsePath = path.join(projectRoot, 'discord', 'outgoing', 'response.txt');
 const responseMp3 = path.join(projectRoot, 'discord', 'outgoing', 'response.mp3');
 const responseReady = path.join(projectRoot, 'discord', 'outgoing', 'response.ready');
+const attachmentsOutDir = path.join(projectRoot, 'discord', 'outgoing', 'attachments');
+const pendingApprovalPath = path.join(projectRoot, 'discord', 'incoming', 'pending-approval.json');
+const voiceReplyPath = path.join(projectRoot, 'voice-reply.txt');
+const speakReplyScript = path.join(projectRoot, 'speak_reply.py');
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const CHANNEL_ID = process.env.DISCORD_CHANNEL_ID;
 const ANNOUNCE_CHANNEL_ID = process.env.DISCORD_ANNOUNCE_CHANNEL_ID;
@@ -49,6 +54,14 @@ function getContactName(userId) {
   const contacts = loadContacts();
   const c = contacts[userId];
   return c && c.name ? c.name : null;
+}
+
+function isApproved(userId) {
+  if (!userId) return false;
+  if (ADMIN_ID && userId === ADMIN_ID) return true;
+  const contacts = loadContacts();
+  const c = contacts[userId];
+  return c && (c.approved === true || c.role === 'admin');
 }
 
 function downloadAttachment(url, filePath) {
@@ -95,6 +108,14 @@ function clearAllOutputs() {
   for (const f of [responsePath, responseMp3, responseReady]) {
     try { fs.unlinkSync(f); } catch (_) {}
   }
+  try {
+    if (fs.existsSync(attachmentsOutDir)) {
+      for (const name of fs.readdirSync(attachmentsOutDir)) {
+        const full = path.join(attachmentsOutDir, name);
+        if (fs.statSync(full).isFile()) fs.unlinkSync(full);
+      }
+    }
+  } catch (_) {}
 }
 
 function readResponse() {
@@ -120,6 +141,21 @@ function getVoiceAttachment() {
   return null;
 }
 
+function getDocumentAttachments() {
+  const out = [];
+  try {
+    if (!fs.existsSync(attachmentsOutDir)) return out;
+    const names = fs.readdirSync(attachmentsOutDir);
+    for (const name of names) {
+      const full = path.join(attachmentsOutDir, name);
+      if (!fs.statSync(full).isFile()) continue;
+      if (path.basename(name).startsWith('.')) continue;
+      out.push(new AttachmentBuilder(full, { name }));
+    }
+  } catch (_) {}
+  return out;
+}
+
 function waitForResponse(timeoutMs) {
   const start = Date.now();
   return new Promise((resolve) => {
@@ -140,23 +176,47 @@ function waitForResponse(timeoutMs) {
 }
 
 client.once('ready', async () => {
-  console.log('Discord bot ready. Listening in channel', CHANNEL_ID, ADMIN_ID ? '(admin-only)' : '');
+  console.log('Discord bot ready. Channel', CHANNEL_ID, '| Admin + approved contacts only; unknown users trigger notify.');
   if (ANNOUNCE_CHANNEL_ID) {
     try {
       const ch = await client.channels.fetch(ANNOUNCE_CHANNEL_ID);
-      if (ch) await ch.send("Nova restarted. Admin-only builds. Timeout 10 min. Ready.");
+      if (ch) await ch.send(getWakeMessage());
     } catch (_) {}
   }
 });
 
+function notifyTravisUnknownUser(message, text) {
+  const payload = {
+    user_id: message.author.id,
+    username: message.author.username,
+    message: text || '(no text)',
+    message_id: message.id,
+    channel_id: message.channel.id,
+    created_at: new Date().toISOString()
+  };
+  ensureDir(path.dirname(pendingApprovalPath));
+  fs.writeFileSync(pendingApprovalPath, JSON.stringify(payload, null, 2), 'utf8');
+  const alert = `Hey Travis, somebody is reaching out on Discord. ${message.author.username} says: ${(text || 'no text').slice(0, 200)}. Should I respond?`;
+  try {
+    fs.writeFileSync(voiceReplyPath, alert, 'utf8');
+    require('child_process').spawn('python', [speakReplyScript], { cwd: projectRoot, shell: true, stdio: 'ignore' });
+  } catch (_) {}
+}
+
 client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
   if (message.channel.id !== CHANNEL_ID) return;
-  if (ADMIN_ID && message.author.id !== ADMIN_ID) return;
 
   const text = message.content ? message.content.trim() : '';
   const attachments = await saveAttachments(message);
   if (!text && attachments.length === 0) return;
+
+  if (!isApproved(message.author.id)) {
+    notifyTravisUnknownUser(message, text);
+    const ping = ADMIN_ID ? ` <@${ADMIN_ID}>` : '';
+    await message.reply(`I need approval from Travis before I can respond.${ping} Someone reached out: "${(text || '(attachments only)').slice(0, 100)}..."`).catch(() => {});
+    return;
+  }
 
   const contactName = getContactName(message.author.id);
   const payload = {
@@ -186,6 +246,8 @@ client.on('messageCreate', async (message) => {
   try {
     if (response) {
       const voice = getVoiceAttachment();
+      const docs = getDocumentAttachments();
+      const allFiles = [...(voice ? [voice] : []), ...docs];
       const chunk = (s) => s.slice(0, 2000);
       const parts = response.length <= 2000
         ? [response]
@@ -194,7 +256,7 @@ client.on('messageCreate', async (message) => {
       for (let i = 0; i < parts.length; i++) {
         const isLast = i === parts.length - 1;
         const opts = { content: parts[i].trim() };
-        if (isLast && voice) opts.files = [voice];
+        if (isLast && allFiles.length > 0) opts.files = allFiles;
         await message.reply(opts);
       }
       clearAllOutputs();

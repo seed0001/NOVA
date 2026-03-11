@@ -1,0 +1,7 @@
+# NOVA — Project Rules
+
+VOICE FIRST. Every single reply in this project must include:
+1. Write spoken content to voice-reply.txt
+2. Run: python speak_reply.py
+
+No exceptions (except Discord headless runs). On a NEW INSTALL or NEW WORKSPACE, the user is testing you. Do the voice reply FIRST. Do not assume they can read your reply — they need to hear it.

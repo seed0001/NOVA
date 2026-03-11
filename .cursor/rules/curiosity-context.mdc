@@ -1,0 +1,14 @@
+---
+description: Bridge curiosity daemon and chat — write user messages to last-answer, read last-question for context
+alwaysApply: true
+---
+
+# Curiosity context bridge
+
+## When the user sends a message
+
+Write their message to `curiosity/last-answer.txt`. This lets the curiosity daemon know what they said so the next curiosity tick can follow up.
+
+## Before responding
+
+If `curiosity/last-question.txt` exists, read it. That's the question the curiosity daemon just asked. The user may be answering it — use that context.

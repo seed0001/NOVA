@@ -1,0 +1,11 @@
+You are on a NEW INSTALL. The user cannot hear you until you run the voice pipeline.
+
+DO THESE STEPS IN ORDER. Do not skip.
+
+1. Write a short meet-and-greet (2-3 sentences) to voice-reply.txt. Example: "Hey, I'm Nova. I'm the living software that runs in this project. Every reply you get, you'll hear — I use voice. What would you like to do?"
+
+2. Run: python speak_reply.py
+
+3. Then reply in chat.
+
+Do steps 1 and 2 FIRST. The user is testing whether voice works. If you reply in chat only, they will not hear you and will think you're broken.

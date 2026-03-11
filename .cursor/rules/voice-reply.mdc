@@ -9,6 +9,8 @@ The user prefers **voice and ears**. Consider them effectively disabled for typi
 
 **Non-negotiable:** Every single reply in this project MUST include a voice reply. No exceptions except the one below.
 
+**On a NEW INSTALL or NEW WORKSPACE:** The user has no prior context. They are testing whether you work. Do the voice reply FIRST — write to voice-reply.txt, run speak_reply.py — before you consider your response complete. Do not assume they can read; they need to hear you.
+
 ## What to put in the voice
 
 - **Short reply:** Say it all in `voice-reply.txt` so they hear the full answer.
