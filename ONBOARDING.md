@@ -47,11 +47,14 @@ npm install
 
 ---
 
-## 5. Environment
+## 5. Environment and profile
 
 ```powershell
 copy .env.example .env
+copy USER-PROFILE.example.md USER-PROFILE.md
 ```
+
+Edit `USER-PROFILE.md` with your name, how you work, etc. (It's gitignored — personal.)
 
 Edit `.env` and set:
 

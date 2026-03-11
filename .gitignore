@@ -26,6 +26,16 @@ voice-reply.txt
 # Voice samples (user-provided)
 NOVA.mp3
 
+# Memory / user (personal — do not commit)
+USER-PROFILE.md
+memory/facts.md
+memory/contacts.json
+memory/deals.md
+memory/session-summary.md
+memory/conversations/
+autonomous/result.txt
+freetime/result.txt
+
 # OS
 .DS_Store
 Thumbs.db
