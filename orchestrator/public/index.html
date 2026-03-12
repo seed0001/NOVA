@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Orchestrator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000;
+      --panel: #0d0d0d;
+      --border: #1a1a1a;
+      --fg: #e0e0e0;
+      --muted: #666;
+      --green: #22c55e;
+      --green-dim: #16a34a;
+      --blue: #3b82f6;
+      --blue-dim: #2563eb;
+      --red: #ef4444;
+      --red-dim: #dc2626;
+      --gray: #6b7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .orb-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 220px;
+      height: 220px;
+      pointer-events: none;
+      perspective: 400px;
+    }
+    .orb {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      height: 80px;
+      margin: -40px 0 0 -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(34,197,94,0.9), rgba(59,130,246,0.6));
+      filter: blur(8px);
+      animation: orbPulse 4s ease-in-out infinite;
+      box-shadow:
+        0 0 40px rgba(34,197,94,0.6),
+        0 0 80px rgba(59,130,246,0.4),
+        inset 0 0 30px rgba(255,255,255,0.1);
+    }
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 40px rgba(34,197,94,0.6), 0 0 80px rgba(59,130,246,0.4); }
+      33% { transform: scale(1.1); opacity: 0.9; box-shadow: 0 0 60px rgba(59,130,246,0.7), 0 0 100px rgba(239,68,68,0.3); }
+      66% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 50px rgba(239,68,68,0.5), 0 0 90px rgba(107,114,128,0.4); }
+    }
+
+    .ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border: 1px solid rgba(34,197,94,0.4);
+      border-radius: 50%;
+      transform-style: preserve-3d;
+    }
+    .ring:nth-child(2) { width: 120px; height: 120px; margin: -60px 0 0 -60px; animation: ringSpin1 8s linear infinite; }
+    .ring:nth-child(3) { width: 160px; height: 160px; margin: -80px 0 0 -80px; animation: ringSpin2 12s linear infinite reverse; }
+    .ring:nth-child(4) { width: 200px; height: 200px; margin: -100px 0 0 -100px; animation: ringSpin3 10s linear infinite; }
+    .ring:nth-child(2) { border-color: rgba(59,130,246,0.35); }
+    .ring:nth-child(3) { border-color: rgba(239,68,68,0.3); }
+    .ring:nth-child(4) { border-color: rgba(107,114,128,0.35); }
+    @keyframes ringSpin1 { from { transform: rotateZ(0deg) rotateX(30deg); } to { transform: rotateZ(360deg) rotateX(30deg); } }
+    @keyframes ringSpin2 { from { transform: rotateY(0deg) rotateZ(0deg); } to { transform: rotateY(360deg) rotateZ(360deg); } }
+    @keyframes ringSpin3 { from { transform: rotateX(65deg) rotateZ(0deg); } to { transform: rotateX(65deg) rotateZ(360deg); } }
+
+    .ui {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 36rem;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+    }
+    h1 { font-size: 1.1rem; font-weight: 600; color: var(--green); margin-bottom: 0.25rem; }
+    .tagline { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-bottom: 1rem; }
+    .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+    .msg {
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: rgba(13,13,13,0.9);
+    }
+    .msg.user { border-left: 3px solid var(--blue); }
+    .msg.assistant { border-left: 3px solid var(--green); }
+    .msg .meta { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .msg.assistant .meta .backend { padding: 0.1rem 0.35rem; border-radius: 0.2rem; font-weight: 500; }
+    .msg.assistant .meta .backend.local { background: rgba(34,197,94,0.2); color: var(--green); }
+    .msg.assistant .meta .backend.cursor { background: rgba(59,130,246,0.2); color: var(--blue); }
+    .msg.assistant .meta .backend.grok { background: rgba(239,68,68,0.2); color: var(--red); }
+    .msg .body { white-space: pre-wrap; word-break: break-word; line-height: 1.5; font-size: 0.95rem; }
+
+    .input-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+    #input {
+      flex: 1;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--panel);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: none;
+      min-height: 2.5rem;
+      max-height: 6rem;
+    }
+    #input:focus { outline: none; border-color: var(--blue); }
+    #send {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--green);
+      border-radius: 0.5rem;
+      background: var(--green);
+      color: #000;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    #send:hover { filter: brightness(1.15); }
+    #send:disabled { opacity: 0.5; cursor: not-allowed; }
+    #voice {
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--panel);
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+    }
+    #voice:hover { border-color: var(--red); color: var(--red); }
+    #voice.listening { background: rgba(239,68,68,0.2); border-color: var(--red); color: var(--red); animation: voicePulse 1s ease-in-out infinite; }
+    @keyframes voicePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    #voice svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="orb-container">
+    <div class="orb"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+  </div>
+
+  <div class="ui">
+    <h1>Nova Orchestrator</h1>
+    <p class="tagline">local · cursor · grok</p>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="input-row">
+      <textarea id="input" placeholder="Message or speak..." rows="1"></textarea>
+      <button id="voice" title="Voice input" aria-label="Voice input">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+      </button>
+      <button id="send">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+    const voiceBtn = document.getElementById('voice');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+      recognition.onresult = (e) => {
+        const t = e.results[0][0].transcript;
+        input.value = (input.value + ' ' + t).trim();
+        voiceBtn.classList.remove('listening');
+        voiceBtn.title = 'Voice input';
+      };
+      recognition.onerror = () => { voiceBtn.classList.remove('listening'); voiceBtn.title = 'Voice input'; };
+      recognition.onend = () => { voiceBtn.classList.remove('listening'); voiceBtn.title = 'Voice input'; };
+    }
+
+    voiceBtn.addEventListener('click', () => {
+      if (!recognition) { alert('Voice not supported in this browser'); return; }
+      if (voiceBtn.classList.contains('listening')) {
+        recognition.stop();
+        return;
+      }
+      voiceBtn.classList.add('listening');
+      voiceBtn.title = 'Listening... (click to stop)';
+      recognition.start();
+    });
+
+    function addMsg(role, body, meta) {
+      const el = document.createElement('div');
+      el.className = 'msg ' + role;
+      let metaHtml = '';
+      if (meta) {
+        metaHtml = `<div class="meta">${meta.backend ? `<span class="backend ${meta.backend}">${meta.backend}</span> ` : ''}${meta.reason || ''}</div>`;
+      }
+      el.innerHTML = metaHtml + `<div class="body">${escapeHtml(body)}</div>`;
+      chat.appendChild(el);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML.replace(/\n/g, '<br>');
+    }
+
+    async function sendMsg() {
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      addMsg('user', text);
+
+      send.disabled = true;
+      addMsg('assistant', '...', { reason: 'classifying...' });
+      const loading = chat.lastElementChild;
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        chat.removeChild(loading);
+        if (data.error) {
+          addMsg('assistant', 'Error: ' + data.error);
+        } else {
+          addMsg('assistant', data.response, { backend: data.backend, reason: data.reason });
+        }
+      } catch (err) {
+        chat.removeChild(loading);
+        addMsg('assistant', 'Error: ' + err.message);
+      }
+      send.disabled = false;
+    }
+
+    send.addEventListener('click', sendMsg);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+    });
+  </script>
+</body>
+</html>

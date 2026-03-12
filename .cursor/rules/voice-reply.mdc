@@ -21,8 +21,8 @@ Plain UTF-8 only in the file. No markdown, code blocks, or HTML.
 ## Failsafe steps (every turn)
 
 1. **Write** your spoken content (full or summary) to `voice-reply.txt`.
-2. **Run** `python speak_reply.py` from the project root.
-3. **Before you consider your response complete:** If you have not done both steps above, do them now. Do not end your turn without a voice reply.
+2. **Run** `Get-Content voice-reply.txt -Raw | python speak_reply.py --stdin` (pipe so we speak exactly what we wrote — no file race or cache).
+3. **Confirmation gate (rule for a rule):** Before you consider your turn complete, you MUST confirm that voice output occurred this turn. Ask yourself: "Did I run voice?" If the answer is no — or you're not sure — do steps 1 and 2 now. Do not send your final reply until you have confirmed voice output. No exceptions.
 
 ## Exception
 

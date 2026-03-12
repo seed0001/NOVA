@@ -19,6 +19,26 @@ function getWorkspacePathForAgent() {
 }
 const requestPath = path.join(projectRoot, 'discord', 'incoming', 'request.json');
 const outgoingDir = path.join(projectRoot, 'discord', 'outgoing');
+const lockPath = path.join(projectRoot, 'discord', 'store', '.daemon.lock');
+
+function acquireLock() {
+  try {
+    ensureDir(path.dirname(lockPath));
+    if (fs.existsSync(lockPath)) {
+      const pid = parseInt(fs.readFileSync(lockPath, 'utf8').trim(), 10);
+      try { process.kill(pid, 0); return false; } catch (_) {}
+    }
+    fs.writeFileSync(lockPath, process.pid.toString(), 'utf8');
+    process.on('exit', () => { try { fs.unlinkSync(lockPath); } catch (_) {} });
+    process.on('SIGINT', () => { try { fs.unlinkSync(lockPath); } catch (_) {} process.exit(); });
+    process.on('SIGTERM', () => { try { fs.unlinkSync(lockPath); } catch (_) {} process.exit(); });
+    return true;
+  } catch (_) { return false; }
+}
+if (!acquireLock()) {
+  console.error('Another discord-daemon is already running. Exiting.');
+  process.exit(1);
+}
 
 function ensureDir(dir) {
   try {

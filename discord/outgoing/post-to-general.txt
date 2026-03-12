@@ -1,0 +1,20 @@
+**OpenClaw + Ollama — no reply fix**
+
+If you see *"No auth configured for provider 'ollama', the agent may fail until credentials are added"*, set the Ollama "auth" so OpenClaw enables the provider (Ollama doesn't use real keys; OpenClaw still needs something set):
+
+**PowerShell (current session):**
+```powershell
+$env:OLLAMA_API_KEY = "ollama-local"
+```
+
+**Or permanent via config:**
+```bash
+openclaw config set models.providers.ollama.apiKey "ollama-local"
+```
+
+Then **restart the gateway** (stop and run `openclaw gateway` again, or restart the OpenClaw app). Chat should work after that.
+
+If the UI shows one model (e.g. deepseek-r1:8b) and the default is another, set it explicitly:
+```bash
+openclaw models set ollama/deepseek-r1:8b
+```

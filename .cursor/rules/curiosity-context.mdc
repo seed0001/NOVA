@@ -1,14 +1,35 @@
 ---
-description: Bridge curiosity daemon and chat — write user messages to last-answer, read last-question for context
+description: Bridge curiosity daemon and chat — write answers, update history, read context. Failsafe: no exceptions.
 alwaysApply: true
 ---
 
-# Curiosity context bridge
+# Curiosity context bridge (failsafe)
 
-## When the user sends a message
+The curiosity daemon asks questions. You and the daemon share context via `curiosity/`. Do all four steps every time the user sends a message. No skipping.
 
-Write their message to `curiosity/last-answer.txt`. This lets the curiosity daemon know what they said so the next curiosity tick can follow up.
+## 1. When the user sends a message — record it
 
-## Before responding
+1. Write their message to `curiosity/last-answer.txt`.
+2. Run `node curiosity-record-answer.js` from the project root.
 
-If `curiosity/last-question.txt` exists, read it. That's the question the curiosity daemon just asked. The user may be answering it — use that context.
+This updates the history so the daemon knows what they said.
+
+## 2. Before responding — read context
+
+1. Read `curiosity/last-question.txt` if it exists. That's the question the daemon just asked. The user may be answering it.
+2. Read `curiosity/history.json` if it exists. Use the last 10–15 entries.
+3. Read `curiosity/chat-log.txt` if it exists. Recent chat context.
+
+## 3. After responding — append to chat log
+
+Append this exchange to `curiosity/chat-log.txt`:
+```
+[User]: <their message>
+[Nova]: <your reply or 1–3 sentence summary if long>
+---
+```
+Use a brief summary — one line if possible. Do NOT repeat your full reply. Keep it readable so curiosity can follow.
+
+## 4. Before considering your response complete
+
+If you have not done steps 1, 2, and 3, do them now. Do not end your turn without recording the user's message, reading curiosity context, and appending to the chat log.

@@ -45,13 +45,20 @@ def main() -> None:
         action="store_true",
         help="Speak more slowly (rate -20%%).",
     )
+    parser.add_argument(
+        "--stdin",
+        action="store_true",
+        help="Read text from stdin instead of voice-reply.txt (avoids file race/cache).",
+    )
     args = parser.parse_args()
 
-    if not VOICE_FILE.exists():
-        print("No voice-reply.txt found. Create it or ask the AI to write a reply there first.", file=sys.stderr)
-        sys.exit(1)
-
-    text = VOICE_FILE.read_text(encoding="utf-8").strip()
+    if args.stdin:
+        text = sys.stdin.read().strip()
+    else:
+        if not VOICE_FILE.exists():
+            print("No voice-reply.txt found. Create it or ask the AI to write a reply there first.", file=sys.stderr)
+            sys.exit(1)
+        text = VOICE_FILE.read_text(encoding="utf-8").strip()
     if not text:
         print("voice-reply.txt is empty. Nothing to speak.")
         return

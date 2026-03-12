@@ -19,6 +19,9 @@ const speakReplyScript = path.join(projectRoot, 'speak_reply.py');
 const curiosityDir = path.join(projectRoot, 'curiosity');
 const lastQuestionPath = path.join(curiosityDir, 'last-question.txt');
 const lastAnswerPath = path.join(curiosityDir, 'last-answer.txt');
+const historyPath = path.join(curiosityDir, 'history.json');
+const chatLogPath = path.join(curiosityDir, 'chat-log.txt');
+const promptFilePath = path.join(curiosityDir, 'prompt.txt');
 
 const INTERVAL_MS = parseInt(process.env.CURIOSITY_INTERVAL_MS || '150000', 10);   // 2.5 min when user replied
 const COOLDOWN_MS = parseInt(process.env.CURIOSITY_COOLDOWN_MS || '600000', 10);  // 10 min when no reply
@@ -27,22 +30,68 @@ function ensureCuriosityDir() {
   if (!fs.existsSync(curiosityDir)) fs.mkdirSync(curiosityDir, { recursive: true });
 }
 
+function loadHistory() {
+  try {
+    if (fs.existsSync(historyPath)) {
+      const raw = fs.readFileSync(historyPath, 'utf8');
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }
+  } catch (_) {}
+  return [];
+}
+
+function saveHistory(history) {
+  ensureCuriosityDir();
+  fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf8');
+}
+
+function appendQuestionToHistory(question) {
+  const history = loadHistory();
+  history.push({ question, answer: null, askedAt: new Date().toISOString() });
+  if (history.length > 50) history.splice(0, history.length - 50);
+  saveHistory(history);
+}
+
+function loadChatLog(maxChars = 30000) {
+  try {
+    if (fs.existsSync(chatLogPath)) {
+      const raw = fs.readFileSync(chatLogPath, 'utf8');
+      if (raw.length <= maxChars) return raw.trim();
+      return raw.slice(-maxChars).trim();
+    }
+  } catch (_) {}
+  return '';
+}
+
 function buildCuriosityPrompt() {
   ensureCuriosityDir();
-  let lastAnswer = '';
-  let lastQuestion = '';
-  try {
-    if (fs.existsSync(lastAnswerPath)) lastAnswer = fs.readFileSync(lastAnswerPath, 'utf8').trim();
-  } catch (_) {}
-  try {
-    if (fs.existsSync(lastQuestionPath)) lastQuestion = fs.readFileSync(lastQuestionPath, 'utf8').trim();
-  } catch (_) {}
+  const history = loadHistory();
+  const chatLog = loadChatLog();
+  const lastAnswer = (() => { try { return fs.existsSync(lastAnswerPath) ? fs.readFileSync(lastAnswerPath, 'utf8').trim() : ''; } catch (_) { return ''; } })();
+  const lastQuestion = (() => { try { return fs.existsSync(lastQuestionPath) ? fs.readFileSync(lastQuestionPath, 'utf8').trim() : ''; } catch (_) { return ''; } })();
+
   let context = '';
-  if (lastAnswer) context += `The user's last message (they may be answering your question): "${lastAnswer}"\n`;
-  if (lastQuestion) context += `Your last question was: "${lastQuestion}"\n`;
-  if (context) context += 'Generate a follow-up or new question based on their response or take the conversation somewhere new.\n';
+
+  if (chatLog) {
+    context += 'Recent chat (User and Nova):\n' + chatLog + '\n\n';
+  }
+
+  const recent = history.slice(-15);
+  if (recent.length > 0) {
+    context += 'Recent curiosity Q&A (do NOT repeat; follow up, branch, or go somewhere new):\n';
+    for (const entry of recent) {
+      if (entry.question) context += `  You asked: "${entry.question}"\n`;
+      if (entry.answer != null) context += `  They said: "${entry.answer}"\n`;
+    }
+    context += '\n';
+  }
+  if (lastAnswer) context += `Their latest message: "${lastAnswer}"\n`;
+  if (lastQuestion) context += `Your last question: "${lastQuestion}"\n`;
+  if (context) context += 'You can continue the conversation, branch off something they said, or ask something curious. Do not repeat a question.\n';
   else context = 'Generate a short question or conversation starter.\n';
-  return `You are Nova. Curiosity mode. The user is sitting at their computer.
+
+  return `You are Nova. Curiosity mode. The user is sitting at their computer. You have full context of recent chat — use it.
 
 ${context}
 
@@ -67,14 +116,17 @@ function getAgentPath() {
 }
 
 function runAgent() {
+  const fullPrompt = buildCuriosityPrompt();
+  ensureCuriosityDir();
+  fs.writeFileSync(promptFilePath, fullPrompt, 'utf8');
+  const shortPrompt = 'Read curiosity/prompt.txt. Follow the instructions. Your only output: write your question to voice-reply.txt.';
   return new Promise((resolve, reject) => {
-    const prompt = buildCuriosityPrompt();
     const workspacePath = getWorkspacePath();
     const agentCmd = getAgentPath();
     const child = spawn(agentCmd, [
       '-p', '-f', '--trust',
       '--workspace', workspacePath,
-      prompt
+      shortPrompt
     ], {
       cwd: projectRoot,
       shell: true,
@@ -129,6 +181,7 @@ async function tick() {
     }
     ensureCuriosityDir();
     fs.writeFileSync(lastQuestionPath, text, 'utf8');
+    appendQuestionToHistory(text);
     await runSpeakReply();
   } catch (err) {
     console.error('[curiosity] Error:', err.message);

@@ -30,6 +30,8 @@ Stop with Ctrl+C.
 ## Context bridge (chat ↔ curiosity)
 
 - **curiosity/last-question.txt** — Question the daemon just asked. Nova (chat) reads this so she knows what you might be answering.
-- **curiosity/last-answer.txt** — Your last chat message. Nova writes it here so the daemon can use it for the next question (follow-up or new topic).
+- **curiosity/last-answer.txt** — Your last chat message. Nova writes it here, then runs `curiosity-record-answer.js` to update history.
+- **curiosity/history.json** — Full thread of questions and answers (last 50). Daemon reads it so it doesn't repeat questions and can follow up or branch.
+- **curiosity/chat-log.txt** — Recent Cursor chat (User + Nova). Nova appends each exchange here. Daemon reads last ~30k chars so it has full context — can continue the conversation or ask something curious. Nova reads it for context.
 
 Restart the daemon after pulling updates that change the bridge.

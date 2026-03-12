@@ -30,6 +30,27 @@ if (!DISCORD_TOKEN || !CHANNEL_ID) {
   process.exit(1);
 }
 
+const lockPath = path.join(projectRoot, 'discord', 'store', '.bot.lock');
+function acquireLock() {
+  try {
+    const storeDir = path.dirname(lockPath);
+    if (!fs.existsSync(storeDir)) fs.mkdirSync(storeDir, { recursive: true });
+    if (fs.existsSync(lockPath)) {
+      const pid = parseInt(fs.readFileSync(lockPath, 'utf8').trim(), 10);
+      try { process.kill(pid, 0); return false; } catch (_) {}
+    }
+    fs.writeFileSync(lockPath, process.pid.toString(), 'utf8');
+    process.on('exit', () => { try { fs.unlinkSync(lockPath); } catch (_) {} });
+    process.on('SIGINT', () => { try { fs.unlinkSync(lockPath); } catch (_) {} process.exit(); });
+    process.on('SIGTERM', () => { try { fs.unlinkSync(lockPath); } catch (_) {} process.exit(); });
+    return true;
+  } catch (_) { return false; }
+}
+if (!acquireLock()) {
+  console.error('Another discord-bot is already running. Exiting.');
+  process.exit(1);
+}
+
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -206,10 +227,10 @@ function notifyTravisUnknownUser(message, text) {
 client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
   if (message.channel.id !== CHANNEL_ID) return;
+  if (!message.mentions.users.has(client.user.id)) return;
 
-  const text = message.content ? message.content.trim() : '';
+  const text = (message.content || '').replace(new RegExp(`<@!?${client.user.id}>`, 'g'), '').trim() || '(ping)';
   const attachments = await saveAttachments(message);
-  if (!text && attachments.length === 0) return;
 
   if (!isApproved(message.author.id)) {
     notifyTravisUnknownUser(message, text);

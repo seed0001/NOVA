@@ -5,15 +5,19 @@
   "scripts": {
     "discord:bot": "node discord-bot.js",
     "discord:daemon": "node discord-daemon.js",
+    "discord:post": "node discord-post.js",
     "discord": "node discord-bot.js",
     "autonomous": "node autonomous-daemon.js",
     "freetime": "node freetime-daemon.js",
     "curiosity": "node curiosity-daemon.js",
+    "battery": "node battery-daemon.js",
     "nova:open": "node open-nova-website.js",
-    "nova:live": "node open-nova-website.js --live"
+    "nova:live": "node open-nova-website.js --live",
+    "orchestrator": "node orchestrator/server.js"
   },
   "dependencies": {
     "discord.js": "^14.14.1",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "express": "^4.22.1"
   }
 }

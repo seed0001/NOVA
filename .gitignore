@@ -21,6 +21,11 @@ discord/outgoing/response.ready
 discord/store/
 discord/incoming/pending-approval.json
 
+# Orchestrator runtime
+orchestrator/request.json
+orchestrator/response.txt
+orchestrator/chat-history.json
+
 # Voice runtime (transient)
 voice-reply.txt
 
@@ -38,8 +43,21 @@ autonomous/result.txt
 freetime/result.txt
 curiosity/last-question.txt
 curiosity/last-answer.txt
+curiosity/history.json
+curiosity/chat-log.txt
+curiosity/prompt.txt
+
+# Battery daemon runtime
+battery/status.json
+battery/last-notify.json
+battery/.lock
 dashboard/current-request.json
 dashboard/sync/
+
+# Personal / do not push
+nova-website/assets/
+nova-website/travis-chance.html
+openclaw/
 
 # OS
 .DS_Store
